@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c5a">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="mosque-192.png"><link rel="icon" href="mosque-192.png">
+<title>আল্লাহর ৯৯ নাম</title>
+<style>
+body{margin:0;background:#0c1d2b;color:#fff;font:18px/1.5 system-ui,sans-serif;text-align:center}
+#app{max-width:720px;margin:auto;background:#0c1d2b}
+h1{font-size:1.4rem;margin:12px;color:#f2c94c}
+#video{aspect-ratio:16/9;background:#000}
+iframe{width:100%;height:100%;border:0}
+#app:fullscreen{display:flex;flex-direction:column;justify-content:center;max-width:none}
+#app:fullscreen #video{aspect-ratio:auto;flex:1;min-height:0}
+#app:fullscreen h1{display:none}
+#bar{-webkit-appearance:none;appearance:none;display:block;width:calc(100% - 24px);height:45px;margin:22px 12px 10px;border-radius:23px;background:linear-gradient(90deg,#e53935 var(--p,0%),#2eaf4e var(--p,0%))}
+#bar::-webkit-slider-thumb{-webkit-appearance:none;width:63px;height:63px;border-radius:50%;background:#fff;border:9px solid #e53935}
+#bar::-moz-range-thumb{width:45px;height:45px;border-radius:50%;background:#fff;border:9px solid #e53935}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px}
+button{font:inherit;font-weight:bold;padding:16px 6px;border:0;border-radius:12px;background:#1f6f64;color:#fff}
+#play{display:block;width:100%;height:64px;margin-top:8px;border-radius:0;background:#e53935;font-size:1.25rem}
+</style></head><body>
+<div id="app">
+<h1>আল্লাহর ৯৯ নাম</h1>
+<div id="video"></div>
+<input id="bar" type="range" min="0" max="1000" value="0" aria-label="ভিডিও টানুন">
+<div id="time">0:00 / 0:00</div>
+<button id="play">▶ PLAY</button>
+<div class="g">
+<button id="back">১০ সেকেন্ড পিছনে</button><button id="fwd">১০ সেকেন্ড সামনে</button>
+</div></div>
+<script>
+const ID='quGVBDpo05k';
+const $=id=>document.getElementById(id);
+let p,ready=false,drag=false;
+const f=document.createElement('iframe');
+f.src='https://www.youtube.com/embed/'+ID+'?playsinline=1&rel=0&controls=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+// no popups or top navigation: taps cannot leave this page
+f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
+f.allow='autoplay; encrypted-media; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';
+$('video').append(f);
+window.onYouTubeIframeAPIReady=()=>{p=new YT.Player(f,{events:{
+onReady:()=>{ready=true;const at=+load();if(at>0)p.cueVideoById({videoId:ID,startSeconds:at})},
+onStateChange:e=>{$('play').textContent=e.data===1?'■ OFF':'▶ PLAY';if(e.data===2)save();if(e.data===0){store(0);p.cueVideoById(ID)}}}})};
+function load(){try{return localStorage.getItem('pos99')||0}catch(e){return 0}}
+function store(v){try{localStorage.setItem('pos99',v)}catch(e){}}
+// remember the position only while it is really playing or paused
+function save(){if(!ready)return;const st=p.getPlayerState(),c=p.getCurrentTime();if((st===1||st===2)&&c>0)store(Math.floor(c))}
+setInterval(save,3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',save);
+const t=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function paint(){$('bar').style.setProperty('--p',$('bar').value/10+'%')}
+$('bar').oninput=()=>{drag=true;paint()};
+$('bar').onchange=()=>{drag=false;if(ready)p.seekTo($('bar').value/1000*p.getDuration(),true)};
+setInterval(()=>{if(!ready||drag)return;const d=p.getDuration()||0,c=p.getCurrentTime()||0;$('bar').value=d?c/d*1000:0;paint();$('time').textContent=t(c)+' / '+t(d)},500);
+$('back').onclick=()=>ready&&p.seekTo(Math.max(p.getCurrentTime()-10,0),true);
+$('fwd').onclick=()=>ready&&p.seekTo(p.getCurrentTime()+10,true);
+$('play').onclick=()=>{if(!ready)return;if(p.getPlayerState()===1)return p.pauseVideo();p.playVideo();
+if(!document.fullscreenElement&&$('app').requestFullscreen)$('app').requestFullscreen().catch(()=>{})};
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body></html>
