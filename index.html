@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f4c45">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>ওয়াজ</title>
+<style>
+:root{--bg:#f3f7f5;--card:#fff;--ink:#102a27;--line:#cbdcd6;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1d1b;--card:#14302c;--ink:#e8f2ee;--line:#2b4c46}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Bengali",system-ui,sans-serif}
+*{box-sizing:border-box}
+header{background:#0f4c45;color:#fff;padding:12px 16px;border-bottom:4px solid #d9a62e;font-size:1.3rem}
+main{max-width:640px;margin:auto;padding:12px}
+button,input{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;margin-top:8px}
+.go{background:#0f4c45;color:#fff}
+.screen{aspect-ratio:16/9;background:#000;color:#fff;display:grid;place-items:center}
+iframe{width:100%;height:100%;border:0}
+[hidden]{display:none!important}
+</style></head><body>
+<header>ওয়াজ</header>
+<main>
+<section>
+<div class="screen" id="screen">একটি ওয়াজ বেছে নিন</div>
+<div id="list"></div>
+<input id="name" placeholder="বিষয় বা বক্তার নাম">
+<input id="link" placeholder="ভিডিও বা প্লেলিস্ট লিংক">
+<button class="go" id="add">নতুন ওয়াজ যোগ করুন</button>
+<p id="msg" role="status"></p>
+</section>
+</main>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const $=id=>document.getElementById(id);
+let mine=[];try{mine=JSON.parse(localStorage.getItem('wazList'))||[]}catch(e){}
+function stop(){$('screen').textContent='শেষ হয়েছে। তালিকা থেকে বেছে নিন'}
+function play(src){const f=document.createElement('iframe');
+f.src='https://www.youtube.com/embed/'+src+(src.includes('?')?'&':'?')+'rel=0&autoplay=1&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
+f.allow='autoplay; encrypted-media; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+$('screen').replaceChildren(f);scrollTo(0,0);
+// close the player at the end so YouTube suggestions never show
+if(window.YT&&YT.Player)new YT.Player(f,{events:{onStateChange:e=>{if(e.data!==0||!f.isConnected)return;
+const l=e.target.getPlaylist();if(!l||e.target.getPlaylistIndex()===l.length-1)stop()}}})}
+function btn(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
+function save(){try{localStorage.setItem('wazList',JSON.stringify(mine))}catch(e){$('msg').textContent='সেভ করা যায়নি।'}}
+function render(){$('list').replaceChildren(btn('আল্লাহর ৯৯ নাম',()=>play('quGVBDpo05k')),...mine.flatMap((i,n)=>[btn(i.name,()=>play(i.src)),btn('মুছুন: '+i.name,()=>{if(confirm('মুছবেন?')){mine.splice(n,1);save();render()}})]))}
+$('add').onclick=()=>{const u=$('link').value.trim(),name=$('name').value.trim();let m,src;
+if(m=u.match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/shorts\/)([\w-]{11})/))src=m[1];
+else if(m=u.match(/[?&]list=([\w-]+)/))src='videoseries?list='+m[1];
+if(!src||!name){$('msg').textContent='নাম ও সঠিক ইউটিউব লিংক দিন।';return}
+mine.push({name,src});$('name').value=$('link').value=$('msg').textContent='';save();render()};
+render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
