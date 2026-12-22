@@ -1,25 +1,15 @@
 <!doctype html>
 <html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0f4c45">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon99-192.png"><link rel="icon" href="icon99-192.png">
 <title>আল্লাহর ৯৯ নাম</title>
 <style>
-html,body{margin:0;height:100%;background:#000;color:#fff;font:18px system-ui,sans-serif}
-#box{height:100%;display:grid;place-items:center}
-iframe{width:100%;aspect-ratio:16/9;max-height:100vh;border:0}
-button{font:inherit;padding:16px 28px;border:0;border-radius:10px;background:#0f4c45;color:#fff}
+body{margin:0;background:#0f4c45;color:#fff;font:18px/1.6 system-ui,sans-serif;text-align:center}
+h1{font-size:1.4rem;margin:24px 12px}
+iframe{display:block;width:100%;max-width:720px;aspect-ratio:16/9;margin:auto;border:0;background:#000}
 </style></head><body>
-<div id="box"></div>
-<script src="https://www.youtube.com/iframe_api"></script>
-<script>
-const box=document.getElementById('box');
-function load(){const f=document.createElement('iframe');
-f.src='https://www.youtube.com/embed/quGVBDpo05k?rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
-f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
-f.allow='autoplay; encrypted-media; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
-box.replaceChildren(f);
-if(window.YT&&YT.Player)new YT.Player(f,{events:{onStateChange:e=>{if(e.data===0){const b=document.createElement('button');b.textContent='আবার শুনুন';b.onclick=load;box.replaceChildren(b)}}}})}
-window.onYouTubeIframeAPIReady=load;
-setTimeout(()=>{if(!box.firstChild)load()},3000);
-</script></body></html>
+<div style="font-size:96px;font-weight:bold;color:#f2c94c;margin-top:16px;line-height:1.2">৯৯</div>
+<h1>আল্লাহর ৯৯ নাম</h1>
+<iframe src="https://www.youtube.com/embed/quGVBDpo05k?rel=0&playsinline=1" title="আল্লাহর ৯৯ নাম" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+<p>ভিডিওর ওপর প্লে বোতামে চাপুন</p>
+</body></html>
